@@ -19,7 +19,7 @@ $(BUILD)/libunicode89.a: $(OBJ)
 	@mkdir -p $(BUILD)
 	ar rcs $@ $^
 
-$(BUILD)/%.o: src/%.c
+$(BUILD)/%.o: src/%.c $(wildcard include/*.h include/unicode89/*.h) src/unicode89_priv.h
 	@mkdir -p $(BUILD)
 	$(CC) $(CFLAGS) -c $< -o $@
 

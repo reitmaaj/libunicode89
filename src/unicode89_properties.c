@@ -241,3 +241,74 @@ int unicode89_properties_is_emoji_presentation(unicode89_cp cp)
                 unicode89_priv_emoji_pres_count, cp);
     return r;
 }
+
+/* Indexed access to the same immutable ranges used by the predicates. */
+typedef struct unicode89_priv_identifier_table
+{
+    const unicode89_priv_range *ranges;
+    size_t count;
+} unicode89_priv_identifier_table;
+
+static unicode89_priv_identifier_table identifier_table(
+    unicode89_identifier_property property)
+{
+    unicode89_priv_identifier_table t;
+    t.ranges = NULL;
+    t.count = 0;
+    switch (property)
+    {
+    case UNICODE89_IDENTIFIER_XID_START:
+        t.ranges = unicode89_priv_xid_start_ranges;
+        t.count = unicode89_priv_xid_start_count;
+        break;
+    case UNICODE89_IDENTIFIER_XID_CONTINUE:
+        t.ranges = unicode89_priv_xid_cont_ranges;
+        t.count = unicode89_priv_xid_cont_count;
+        break;
+    case UNICODE89_IDENTIFIER_ID_START:
+        t.ranges = unicode89_priv_id_start_ranges;
+        t.count = unicode89_priv_id_start_count;
+        break;
+    case UNICODE89_IDENTIFIER_ID_CONTINUE:
+        t.ranges = unicode89_priv_id_cont_ranges;
+        t.count = unicode89_priv_id_cont_count;
+        break;
+    case UNICODE89_IDENTIFIER_DEFAULT_IGNORABLE:
+        t.ranges = unicode89_priv_defign_ranges;
+        t.count = unicode89_priv_defign_count;
+        break;
+    case UNICODE89_IDENTIFIER_PATTERN_SYNTAX:
+        t.ranges = unicode89_priv_patsyn_ranges;
+        t.count = unicode89_priv_patsyn_count;
+        break;
+    case UNICODE89_IDENTIFIER_PATTERN_WHITESPACE:
+        t.ranges = unicode89_priv_patws_ranges;
+        t.count = unicode89_priv_patws_count;
+        break;
+    case UNICODE89_IDENTIFIER_JOIN_CONTROL:
+        t.ranges = unicode89_priv_join_ranges;
+        t.count = unicode89_priv_join_count;
+        break;
+    default:
+        break;
+    }
+    return t;
+}
+
+size_t unicode89_identifier_range_count(unicode89_identifier_property property)
+{
+    return identifier_table(property).count;
+}
+
+unicode89_status unicode89_identifier_range(unicode89_identifier_property property,
+    size_t index, unicode89_cp *lo, unicode89_cp *hi)
+{
+    unicode89_priv_identifier_table t = identifier_table(property);
+    if (t.ranges == NULL || lo == NULL || hi == NULL || lo == hi)
+        return UNICODE89_EINVAL;
+    if (index >= t.count)
+        return UNICODE89_ERANGE;
+    *lo = t.ranges[index].lo;
+    *hi = t.ranges[index].hi;
+    return UNICODE89_OK;
+}

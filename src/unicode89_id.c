@@ -4,42 +4,19 @@
 #include "unicode89_priv.h"
 #include <unicode89/identifier.h>
 
-/* Probe sorted, non-overlapping ranges. Returns 1 when cp lies in range i,
-   2 when cp precedes range i (stop), otherwise 0 (continue). */
-static int range_probe(const unicode89_priv_range *t, size_t i, unicode89_cp cp)
-{
-    unicode89_cp tlo;
-    unicode89_cp thi;
-
-    tlo = t[i].lo;
-    if (cp < tlo)
-    {
-        return 2;
-    }
-    thi = t[i].hi;
-    if (cp <= thi)
-    {
-        return 1;
-    }
-    return 0;
-}
-
+/* Binary search over sorted, disjoint inclusive ranges. */
 static int in_ranges(const unicode89_priv_range *t, size_t n, unicode89_cp cp)
 {
-    size_t i;
-    int st;
-
-    for (i = 0; i < n; ++i)
+    size_t lo = 0, hi = n, mid;
+    while (lo < hi)
     {
-        st = range_probe(t, i, cp);
-        if (st == 1)
-        {
+        mid = lo+(hi-lo)/2;
+        if (cp < t[mid].lo)
+            hi = mid;
+        else if (cp > t[mid].hi)
+            lo = mid+1;
+        else
             return 1;
-        }
-        if (st == 2)
-        {
-            return 0;
-        }
     }
     return 0;
 }
